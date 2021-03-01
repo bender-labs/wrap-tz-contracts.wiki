@@ -3,18 +3,20 @@
 Here you will find some more details about the different tezos smart contracts listed here. 
 
 F2 Multi asset:: Implementation of the FA2 standard, plus what is required for $wrap.
-link:FT.asciidoc[Read more]
+link:FT[Read more]
 FA2 NFT:: FA2 compatible contract for NFT. 
-link:NFT.asciidoc[Read more]
+link:NFT[Read more]
 Minter:: The main contract. Deals with wrapping, unwrapping, and fees distribution.
-link:Minter.asciidoc[Read more]
+link:Minter[Read more]
 Quorum:: A customized multisig contract. Will check for signature validity, plus other administrative or maintenance entrypoints. 
-link:Quorum.asciidoc[Read more]
+link:Quorum[Read more]
 
 
 == General design
 
 === Wrapping
+
+image::diag/unwrap.md.svg[]
 
 === Unwrapping
 
