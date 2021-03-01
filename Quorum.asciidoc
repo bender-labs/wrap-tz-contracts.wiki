@@ -1,1 +1,91 @@
+ifdef::env-github[]
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+endif::[]
+
+
 = Quorum contract
+
+Quorum contract define several roles:
+
+* Admin
+* Governance
+
+
+== Storage
+
+[source,mligo]
+----
+(pair (pair (pair (address %admin) (map %counters string nat))
+                (pair (big_map %metadata string bytes) (map %signers string key)))
+          (nat %threshold))
+----
+
+Each signer is identified by the ipns key it will use to publish its signatures.
+
+IMPORTANT: Quorum contract doesn't store minter contract address. It is passed as a parameter in most methods. 
+
+== Minter entrypoints
+
+INFO: Anyone can call this entrypoints, as long as the signatures from the signers are valid, and the threshold is reached.
+
+INFO: anti-replay is not implemented here, but rather in the Minter contract
+
+Signers must sign a payload looking like:
+[source, mligo]
+----
+(chain_id * address <1> ) * (signer_entrypoints <2> * address <3>)
+----
+<1> Quorum contract address
+<2> Actual minter contract invocation
+<2> Minter contract address
+
+That way, it's impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
+
+|===
+| Name | Description
+
+| mint_erc20
+| Check signatures and call the minter contract. 
+
+| mint_erc721
+| Check signatures and call minter contract.
+
+| add_erc20
+| Check signatures and call minter contract
+
+| add_erc721
+| Check signatures and call minter contract
+
+|===
+
+== Fees entrypoints
+
+INFO: Anyone can call these entrypoints, as the contracts can check for amount and tokens validity.
+
+|===
+| Name | Description
+
+| distribute_token_with_quorum
+| Computes the hash of all current quorum signers keys, and call minter contract, passing also the tokens list that was specified.
+
+| distribute_xtz_with_quorum
+| Computes the hash of all current quorum signers keys, and call minter contract.
+
+|===
+
+== Admin entrypoints
+
+|===
+| Name | Description
+
+| change_quorum
+| Given a map string key and a threshold, updates the current quorum. Will ensure that no duplicated keys are in use, and that threshold is valid
+
+| change_threshold 
+| nat
+| Will ensure that the value is not 0 and is lesser or equal than quorum size.
+|===
