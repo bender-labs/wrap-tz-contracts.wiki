@@ -30,9 +30,12 @@ IMPORTANT: Quorum contract doesn't store minter contract address. It is passed a
 
 == Minter entrypoints
 
-INFO: Anyone can call this entrypoints, as long as the signatures from the signers are valid, and the threshold is reached.
+[NOTE]
+====
+Anyone can call this entrypoints, as long as the signatures from the signers are valid, and the threshold is reached.
 
-INFO: anti-replay is not implemented here, but rather in the Minter contract
+Anti-replay is not implemented here, but rather in the Minter contract
+====
 
 Signers must sign a payload looking like:
 [source, mligo]
@@ -64,7 +67,7 @@ That way, it's impossible to use the signature on any other contract than the on
 
 == Fees entrypoints
 
-INFO: Anyone can call these entrypoints, as the contracts can check for amount and tokens validity.
+NOTE: Anyone can call these entrypoints, as the contracts can check for amount and tokens validity.
 
 |===
 | Name | Description
