@@ -16,11 +16,13 @@ link:Quorum[Read more]
 
 === Wrapping
 
-image::diag/unwrap.mermaid.svg[]
+image::diag/wrap.mermaid.svg[]
 
 === Unwrapping
 
+image::diag/unwrap.mermaid.svg[]
+
 === Fees distribution
 
-
+image::diag/fees.mermaid.svg[]
 

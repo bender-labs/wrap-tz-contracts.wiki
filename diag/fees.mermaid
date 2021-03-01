@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant F as Fees owner
+    participant M as Minter
+    participant Q as Quorum
+    participant U as User
+    participant FA2
+    U->>Q: Calls distribute tokens
+    Note over U,Q: tokens to be distributed are a parameter
+    Q->>M: Calls distribute with current quorum members list
+    M->>M: Updates fees ledger, draining the accumulated fees
+    F->>+M: Calls withdraw tokens 
+    M->>M: Updates ledger
+    M->>-FA2: Calls transfer
