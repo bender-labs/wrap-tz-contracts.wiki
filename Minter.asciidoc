@@ -4,8 +4,41 @@ ifdef::env-github[]
 :important-caption: :heavy_exclamation_mark:
 :caution-caption: :fire:
 :warning-caption: :warning:
+:source-highlighter: rouge
 endif::[]
 :toc:
 
 = Minter contract
 
+== Signer entrypoints
+
+These entrypoints are permissionned : only the quorum contract can call them. 
+
+
+|===
+| Name | Parameters | Description
+
+| mint_erc20 
+a|
+----
+(pair %mint_erc20
+    (bytes %erc_20)
+    (pair (pair %event_id (bytes %block_hash) (nat %log_index))
+          (pair (address %owner) (nat %amount)))
+----
+|
+The targeted token is identified by its ERC20 contract address.
+Each minting operation is identified by the block hash and the log index inside the block, that way, it is truly unique.
+
+Part of the amount is given the user, another goes to the fees reserve, according to the current fees levels.
+
+|===
+
+== Fees entrypoints
+
+
+Fees are collected in several steps: 
+
+. For each minting or unwrap operation, fees are accumulated in the fees ledger, under the contract address.
+. A call of the different disribute entrypoints (from the quorum contract) will update the ledger, dispatching the accumulated fees to the proper recipients
+. Recipients must call one of the withdrawal entrypoints, and one ore several transfers will be issued.

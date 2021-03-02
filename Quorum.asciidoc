@@ -4,6 +4,7 @@ ifdef::env-github[]
 :important-caption: :heavy_exclamation_mark:
 :caution-caption: :fire:
 :warning-caption: :warning:
+:source-highlighter: rouge
 endif::[]
 :toc:
 
@@ -32,13 +33,20 @@ Anti-replay is not implemented here, but rather in the Minter contract
 ====
 
 Signers must sign a payload looking like:
-[source, mligo]
+
 ----
-(chain_id * address <1> ) * (signer_entrypoints <2> * address <3>)
+(
+    chain_id * 
+    address  <1> 
+) *
+(
+    signer_entrypoints <2> 
+    * address <3>
+)
 ----
 <1> Quorum contract address
 <2> Actual minter contract invocation
-<2> Minter contract address
+<3> Minter contract address
 
 
 That way, it's impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
@@ -100,9 +108,20 @@ These entrypoints are permissionned. Only address identified as admin in the sto
 
 | set_signer_payment_address
 a| Let a signer change his payment address. He must sign a payload like so :
-[source,mligo]
+
 ----
-(chain_id * address <1>) * (nat <2> * (address <3> * address <4>))
+(
+    chain_id * 
+    address <1>
+) * 
+(
+    nat <2> 
+    * 
+    (
+        address <3> 
+        * address <4>
+    )
+)
 ----
 <1> Quorum contract address
 <2> Current counter
