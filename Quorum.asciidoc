@@ -9,12 +9,6 @@ endif::[]
 
 = Quorum contract
 
-Quorum contract define several roles:
-
-* Admin
-* Governance
-
-
 == Storage
 
 [source,mligo]
@@ -45,6 +39,7 @@ Signers must sign a payload looking like:
 <1> Quorum contract address
 <2> Actual minter contract invocation
 <2> Minter contract address
+
 
 That way, it's impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
 
@@ -82,6 +77,8 @@ NOTE: Anyone can call these entrypoints, as the contracts can check for amount a
 
 == Admin entrypoints
 
+These entrypoints are permissionned. Only address identified as admin in the storage can call this methods.
+
 |===
 | Name | Description
 
@@ -89,6 +86,31 @@ NOTE: Anyone can call these entrypoints, as the contracts can check for amount a
 | Given a map string key and a threshold, updates the current quorum. Will ensure that no duplicated keys are in use, and that threshold is valid
 
 | change_threshold 
-| nat
 | Will ensure that the value is not 0 and is lesser or equal than quorum size.
+
+| set_admin
+| Change quorum admin
+|===
+
+
+== Other entrypoints 
+
+|===
+| Name | Description
+
+| set_signer_payment_address
+a| Let a signer change his payment address. He must sign a payload like so :
+[source,mligo]
+----
+(chain_id * address <1>) * (nat <2> * (address <3> * address <4>))
+----
+<1> Quorum contract address
+<2> Current counter
+<3> Minter contract address
+<4> Sender address
+
+
+The sender address is always used as the new payment address. 
+Contract keeps track of a counter per signer, that will increment with each call. This is an anti-replay protection.
+If all checks are green, minter contract will be called to update the payment address.
 |===
