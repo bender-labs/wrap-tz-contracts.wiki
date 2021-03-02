@@ -29,6 +29,7 @@ These entrypoints are permissionned : only the quorum contract can call them.
 
 | mint_erc20 
 a|
+[source,ocaml]
 ----
 (pair %mint_erc20
     (bytes %erc_20)

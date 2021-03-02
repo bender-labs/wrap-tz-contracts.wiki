@@ -32,6 +32,7 @@ Anti-replay is not implemented here, but rather in the Minter contract
 
 Signers must sign a payload looking like:
 
+[source,ocaml]
 ----
 (
     chain_id * 
@@ -107,17 +108,18 @@ These entrypoints are permissionned. Only address identified as admin in the sto
 | set_signer_payment_address
 a| Let a signer change his payment address. He must sign a payload like so :
 
+[source,ocaml]
 ----
 (
     chain_id * 
-    address <1>
+    address (* <1> *)
 ) * 
 (
-    nat <2> 
+    nat (* <2>  *)
     * 
     (
-        address <3> 
-        * address <4>
+        address (* <3> *)
+        * address (* <4> *)
     )
 )
 ----
