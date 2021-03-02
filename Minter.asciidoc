@@ -10,6 +10,15 @@ endif::[]
 
 = Minter contract
 
+== Contract logic
+
+* The contract maintains several special roles : *minter*, *admin*, *governance*, *oracle*
+* The contract maintains a map of managed assets, identified by their ethereum contract address.
+* FT are stored in separated FA2 contracts. Each contract can manage several tokens. Its defined at origination time, and cannot be changed afterwhile.
+* Each NFT is stored in a separated FA2 (one FA2 contract per NFT). Token ids are the same between ethereum and tezos.
+* The contract collects fees on behalf on the signers, the dev pool and the staking contract, according to the current fees distribution.
+* The contract can manage to some extent the underlying FA2s: migrating to a new minter contract, pause tokens.
+
 == Signer entrypoints
 
 These entrypoints are permissionned : only the quorum contract can call them. 

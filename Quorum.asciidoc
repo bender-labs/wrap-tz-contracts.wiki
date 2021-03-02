@@ -10,16 +10,14 @@ endif::[]
 
 = Quorum contract
 
-== Storage
+== Contract logic
 
-[source,mligo]
-----
-(pair (pair (pair (address %admin) (map %counters string nat))
-                (pair (big_map %metadata string bytes) (map %signers string key)))
-          (nat %threshold))
-----
+* The contract maintains an administrator, who can update quorum members.
+* Each quorum member is identified by his ipns key, used to publish the head of its events.
+* Quorum is responsible of signing minting, burning and tokens operations.
+* Each quorum member can define a payment address, different from the implicit account associated with his key.
+* The contract for now, also acts as a quorum oracle : it says to the minter contract which signer is entitled for a reward.
 
-Each signer is identified by the ipns key it will use to publish its signatures.
 
 IMPORTANT: Quorum contract doesn't store minter contract address. It is passed as a parameter in most methods. 
 
