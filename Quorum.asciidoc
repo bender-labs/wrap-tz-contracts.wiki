@@ -112,14 +112,14 @@ a| Let a signer change his payment address. He must sign a payload like so :
 ----
 (
     chain_id * 
-    address (* <1> *)
+    address <1>
 ) * 
 (
-    nat (* <2>  *)
+    nat <2> 
     * 
     (
-        address (* <3> *)
-        * address (* <4> *)
+        address <3> 
+        * address <4>
     )
 )
 ----
