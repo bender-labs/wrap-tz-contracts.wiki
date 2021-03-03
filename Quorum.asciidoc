@@ -48,65 +48,137 @@ Signers must sign a payload looking like:
 <3> Minter contract address
 
 
-That way, it's impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
+It makes impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
 
-|===
-| Name | Description
+.All entrypoints
+* <<mint_erc20>>
+* <<mint_erc721>>
+* <<add_erc20>>
+* <<add_erc721>>
 
-| mint_erc20
-| Check signatures and call the minter contract. 
+=== mint_erc20
 
-| mint_erc721
-| Check signatures and call minter contract.
+[source]
+----
+(pair %mint_erc20
+    (bytes %erc_20)
+    (pair (pair %event_id (bytes %block_hash) (nat %log_index))
+            (pair (address %owner) (nat %amount))))
+----
 
-| add_erc20
-| Check signatures and call minter contract
+Check signatures and call the minter contract. 
 
-| add_erc721
-| Check signatures and call minter contract
+=== mint_erc721
 
-|===
+[source]
+----
+(pair %mint_erc721
+    (bytes %erc_721)
+    (pair (pair %event_id (bytes %block_hash) (nat %log_index))
+            (pair (address %owner) (nat %token_id))))
+----
+
+Check signatures and call minter contract.
+
+=== add_erc20
+
+[source]
+----
+(pair %add_erc20 (bytes %eth_contract) (pair %token_address address nat))
+----
+
+Check signatures and call minter contract
+
+=== add_erc721
+
+[source]
+----
+(pair %add_erc721 (bytes %eth_contract) (address %token_contract))
+----
+
+Check signatures and call minter contract
 
 == Fees entrypoints
 
 NOTE: Anyone can call these entrypoints, as the contracts can check for amount and tokens validity.
 
-|===
-| Name | Description
+For now, quorum contract acts as a signer activity oracles. He must inform minter contract on which signer is entitled for a reward. 
 
-| distribute_token_with_quorum
-| Computes the hash of all current quorum signers keys, and call minter contract, passing also the tokens list that was specified.
+.All entrypoints
+* <<distribute_token_with_quorum>>
+* <<distribute_xtz_with_quorum>>
 
-| distribute_xtz_with_quorum
-| Computes the hash of all current quorum signers keys, and call minter contract.
+=== distribute_token_with_quorum
 
-|===
+[source]
+----
+(pair %distribute_tokens_with_quorum
+        (address %minter_contract)
+        (list %tokens (pair address nat)))
+----
+
+Computes the hash of all current quorum signers keys, and call minter contract, passing also the tokens list that was specified.
+
+=== distribute_xtz_with_quorum
+
+[source]
+----
+(address %distribute_xtz_with_quorum) <1>
+----
+<1> Minter contract address
+
+Computes the hash of all current quorum signers keys, and call minter contract.
+
 
 == Admin entrypoints
 
 These entrypoints are permissionned. Only address identified as admin in the storage can call this methods.
 
-|===
-| Name | Description
+.All entrypoints
+* <<change_quorum>>
+* <<change_threshold>>
+* <<set_admin>>
 
-| change_quorum
-| Given a map string key and a threshold, updates the current quorum. Will ensure that no duplicated keys are in use, and that threshold is valid
+=== change_quorum
 
-| change_threshold 
-| Will ensure that the value is not 0 and is lesser or equal than quorum size.
+[source]
+----
+(pair %change_quorum nat (map string key))
+----
 
-| set_admin
-| Change quorum admin
-|===
+Given a map string key and a threshold, updates the current quorum. Will ensure that no duplicated keys are in use, and that threshold is valid
+
+=== change_threshold
+
+[source]
+----
+(nat %change_threshold)
+----
+
+Change currernt threshold. Will ensure that the value is not 0 and is lesser or equal than quorum size.
+
+=== set_admin
+
+[source]
+----
+(address %set_admin)
+----
+
+Change quorum admin.
 
 
 == Other entrypoints 
 
-|===
-| Name | Description
+=== set_signer_payment_address
 
-| set_signer_payment_address
-a| Let a signer change his payment address. He must sign a payload like so :
+[source]
+----
+(pair %set_signer_payment_address
+    (pair (address %minter_contract) (signature %signature))
+    (string %signer_id))
+----
+
+Let a signer change his payment address. He must sign a payload like so :
 
 [source,ocaml]
 ----
@@ -132,4 +204,3 @@ a| Let a signer change his payment address. He must sign a payload like so :
 The sender address is always used as the new payment address. 
 Contract keeps track of a counter per signer, that will increment with each call. This is an anti-replay protection.
 If all checks are green, minter contract will be called to update the payment address.
-|===
