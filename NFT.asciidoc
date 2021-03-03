@@ -1,1 +1,12 @@
 = NFT contract
+
+Originally forked from https://github.com/tqtezos/smart-contracts[TQ]
+
+== Contract logic
+
+* Each NFT contract originated manages exactly one ERC721. Token ids are the same on both chain.
+* Token metadata is the same for all token ids
+* Metadata are not imported from ethereum
+* Contract is pausable
+* Implements the same token_manager interface than link:FT[Fungible tokens contract]
+* Implements the same admin interface than link:FT[Fungible tokens contract]
