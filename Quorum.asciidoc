@@ -79,6 +79,7 @@ Check signatures and call the minter contract.
 ----
 
 Check signatures and call minter contract.
+Since nft minting operations fees are collected in xtz, this operation will relay any given amount sent to the minter contract.
 
 === add_erc20
 
