@@ -14,10 +14,10 @@ endif::[]
 
 * The contract maintains several special roles : *minter*, *admin*, *governance*, *oracle*
 * The contract maintains a map of managed assets, identified by their ethereum contract address.
-* FT are stored in separated FA2 contracts. Each contract can manage several tokens. Its defined at origination time, and cannot be changed afterwhile.
+* FT are stored in separated FA2 contracts. Each contract can manage several tokens. Tokens can be added on the FA2 by an administrator, but is integrated in the minter contract by the quorum.
 * Each NFT is stored in a separated FA2 (one FA2 contract per NFT). Token ids are the same between ethereum and tezos.
 * The contract collects fees on behalf on the signers, the dev pool and the staking contract, according to the current fees distribution.
-* The contract can manage to some extent the underlying FA2s: migrating to a new minter contract, pause tokens.
+* The contract can only call mint and burn on the FA2 contracts. 
 
 == Signer entrypoints
 
@@ -76,13 +76,34 @@ The contract will try to ensure that the token_address address in an actual fa2,
 (pair %add_erc721 (bytes %eth_contract) (address %token_contract))
 ----
 
-Very much the same logic than in <<add_erc20>>, but we don't need a token id. Indeed, the token_id cannot be knonw in advance, because it's a information comming from the ethereum network, at wrapping time. As a consequence, minter contract cannot rely on a multi NFT token contract. 
+Very much the same logic than in <<add_erc20>>, but we don't need a token id. Indeed, the token_id cannot be knonw in advance, because it's an information coming from the ethereum network, at wrapping time. As a consequence, minter contract cannot rely on a multi NFT token contract. 
 
 == Unwrap entrypoints
 
 === unwrap_erc20
 
+[source]
+----
+ (pair %unwrap_erc20
+                  (bytes %erc_20)
+                  (pair (nat %amount) (pair (nat %fees) (bytes %destination))))
+----
+
+Users that want to initiate an unwrap should call this entry point. He will receive exactly the amount specify, and that's why he must specifies fees. 
+His balance will be check, as long as the fees. It's possible to give more fees than necessary, but not less.
+Fees amount are speficied in the contract storage, expressed in BPS. 
+
 === unwrap_erc721
+
+[source]
+----
+ (pair %unwrap_erc721 
+    (bytes %erc_721) 
+    (pair (nat %token_id) (bytes %destination)))
+----
+
+Same logic than <<unwrap_erc20>>, but fees are collected in XTZ. 
+Fees amount are specified in the storgae, expressed as a fix cost in XTZ.
 
 == Fees entrypoints
 
@@ -95,44 +116,158 @@ Fees are collected in several steps:
 
 === withdraw_all_tokens
 
+[source]
+----
+ (pair %withdraw_all_tokens 
+    (address %fa2) 
+    (list %tokens nat))
+----
+
+If the sender is entitled to receive fees, this entry point will drain and transfer all his available balance from the tokens inside the given contract to the *SENDER* address.
+
 === withdraw_all_xtz
+
+[source]
+----
+(unit %withdraw_all_xtz)
+----
+
+Same as <<withraw_all_tokens>>, but for collected XTZ. 
 
 === withdraw_token
 
+[source]
+----
+(pair %withdraw_token 
+    (address %fa2) 
+    (pair (nat %token_id) 
+    (nat %amount)))
+----
+
+Same as <<withdraw_all_tokens>> but here the caller specifies an amount to withdraw. 
+Can be usefull if the fees are kept under the custody of a smart contract, and it must be certain of the amount transfered, because this ep will fail in case of unsuficent balance.
+
 === withdraw_xtz
+
+[source]
+----
+(mutez %withdraw_xtz)
+----
+
+same as <<withdraw_token>>, but for XTZ fees.
+
 
 == Goverance entrypoints
 
+Here are the parameters that the DAO can manage.
+
 === set_erc20_unwrapping_fees
+
+[source]
+----
+(nat %set_erc20_unwrapping_fees)
+----
+
+Changes fees collected for unwrapping erc20. Expressed in BPS.
 
 === set_erc20_wrapping_fees
 
+[source]
+----
+(nat %set_erc20_wrapping_fees)
+----
+
+Changes fees collected for wrapping erc20. Expressed in BPS.
+
+
 === set_erc721_unwrapping_fees
+
+[source]
+----
+(mutez %set_erc721_unwrapping_fees)
+----
+
+Changes fees collected for unwrapping erc721. It's an absolute value expressed in XTZ. 
 
 === set_erc721_wrapping_fees
 
+[source]
+----
+(mutez %set_erc721_wrapping_fees)
+----
+
+Changes fees collected for wrapping erc721. It's an absolute value expressed in XTZ. 
+
 === set_fees_share
+
+[source]
+----
+(pair %set_fees_share 
+    (nat %dev_pool) (pair (nat %signers) (nat %staking)))
+----
+
+Distribution between different groups that should receive fees share.
+Express in percentage, the sum must be equal to 100.
 
 === set_governance
 
-== Assets admin entrypoints 
+[source]
+----
+(address %set_governance)
+----
 
-=== change_tokens_administrator
-
-=== confirm_tokens_administrator
-
-=== pause_tokens
+Migrate the governance to a new address.
 
 == Admin entrypoints 
 
+Admin operations. May be given to the DAO if things are running smoothly.
+
 === pause_contract
+
+[source]
+----
+(bool %pause_contract)
+----
+
+Toggle pause state. While paused, the contract no longer accepts to mint or burn.
 
 === set_administrator
 
+[source]
+----
+(address %set_administrator)
+----
+
+Changes the contract administrator.
+
 === set_oracle
+
+[source]
+----
+(address %set_oracle)
+----
+
+Changes the contract oracle.
+Oracle is in charge of relying which signers are entitled for fees.
 
 === set_signer
 
+[source]
+----
+(address %set_signer)
+----
+
+Changes the quorum/signer contract address.
+
 == Signer ops entrypoints
 
+There is only one entry point for now here. Only the quorum contract can call it.
+
 === default (set payment address)
+
+[source]
+----
+(pair %signer_ops (key_hash %signer) (address %payment_address))
+----
+
+Let a signer changes its payment address. 

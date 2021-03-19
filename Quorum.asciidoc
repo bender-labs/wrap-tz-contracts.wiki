@@ -62,8 +62,9 @@ It makes impossible to use the signature on any other contract than the one inte
 ----
 (pair %mint_erc20
     (bytes %erc_20)
-    (pair (pair %event_id (bytes %block_hash) (nat %log_index))
-            (pair (address %owner) (nat %amount))))
+    (pair 
+        (pair %event_id (bytes %block_hash) (nat %log_index))
+        (pair (address %owner) (nat %amount))))
 ----
 
 Check signatures and call the minter contract. 
@@ -74,8 +75,9 @@ Check signatures and call the minter contract.
 ----
 (pair %mint_erc721
     (bytes %erc_721)
-    (pair (pair %event_id (bytes %block_hash) (nat %log_index))
-            (pair (address %owner) (nat %token_id))))
+    (pair 
+        (pair %event_id (bytes %block_hash) (nat %log_index))
+        (pair (address %owner) (nat %token_id)))))
 ----
 
 Check signatures and call minter contract.

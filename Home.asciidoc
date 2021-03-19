@@ -10,6 +10,9 @@ Minter:: The main contract. Deals with wrapping, unwrapping, and fees distributi
 Quorum:: A customized multisig contract. Will check for signature validity, plus other administrative or maintenance entrypoints. 
 <<Quorum#,Read more>>
 
+Governance token:: A single asset FA2 contract for the governance token. Compatible with baseDAO. Contains logic to distribute the supply. 
+<<Governance#,Read more>>
+
 F2 FT Multi asset:: Implementation of the FA2 standard, plus what is required for $wrap.
 <<FT#,Read more>>
 
