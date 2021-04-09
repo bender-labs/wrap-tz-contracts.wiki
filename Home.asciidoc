@@ -1,6 +1,6 @@
 ifdef::env-github,env-browser[:relfilesuffix:]
 
-= WRAP prototocol tezos contracts
+= WRAP protocol tezos contracts
 
 Here you will find some more details about the different tezos smart contracts listed here. 
 
