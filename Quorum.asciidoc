@@ -30,7 +30,32 @@ Anyone can call this entrypoints, as long as the signatures from the signers are
 Anti-replay is not implemented here, but rather in the Minter contract
 ====
 
-Signers must sign a payload looking like:
+There is actually only one entrypoint in this section, that acts like a specialized multisig, targeting a specific branch of the minter contract parameter.
+
+=== minter
+
+This is the actual entrypoint users should call
+[source]
+----
+(pair %minter
+    (pair %action
+        (or %entrypoint
+            (or (pair %add_erc20 (bytes %eth_contract) (pair %token_address address nat))
+                (pair %add_erc721 (bytes %eth_contract) (address %token_contract)))
+            (or (pair %mint_erc20
+                (bytes %erc_20)
+                (pair (pair %event_id (bytes %block_hash) (nat %log_index))
+                        (pair (address %owner) (nat %amount))))
+                (pair %mint_erc721
+                (bytes %erc_721)
+                (pair (pair %event_id (bytes %block_hash) (nat %log_index))
+                        (pair (address %owner) (nat %token_id))))))
+        (address %target))
+    (list %signatures (pair string signature)))
+
+----
+
+The signature scheme is as follow:
 
 [source,ocaml]
 ----
@@ -39,7 +64,7 @@ Signers must sign a payload looking like:
     address  <1> 
 ) *
 (
-    signer_entrypoints <2> 
+    minter_entrypoint <2> 
     * address <3>
 )
 ----
@@ -48,58 +73,16 @@ Signers must sign a payload looking like:
 <3> Minter contract address
 
 
+`%target` should be the minter contract address.
+That means that the quorum can actually manage several minter compatible contracts (usefull to support several blockchains, and not only ethereum).
+
 It makes impossible to use the signature on any other contract than the one intended, on the chain intended, for the intended target.
 
-.All entrypoints
-* <<mint_erc20>>
-* <<mint_erc721>>
-* <<add_erc20>>
-* <<add_erc721>>
 
-=== mint_erc20
+Minter entrypoint will check the signatures and threshold, and call the minter contract.
+Every payment will be passed along. It is required for NFT minting, since fees are collected in XTZ in that case.
 
-[source]
-----
-(pair %mint_erc20
-    (bytes %erc_20)
-    (pair 
-        (pair %event_id (bytes %block_hash) (nat %log_index))
-        (pair (address %owner) (nat %amount))))
-----
 
-Check signatures and call the minter contract. 
-
-=== mint_erc721
-
-[source]
-----
-(pair %mint_erc721
-    (bytes %erc_721)
-    (pair 
-        (pair %event_id (bytes %block_hash) (nat %log_index))
-        (pair (address %owner) (nat %token_id)))))
-----
-
-Check signatures and call minter contract.
-Since nft minting operations fees are collected in xtz, this operation will relay any given amount sent to the minter contract.
-
-=== add_erc20
-
-[source]
-----
-(pair %add_erc20 (bytes %eth_contract) (pair %token_address address nat))
-----
-
-Check signatures and call minter contract
-
-=== add_erc721
-
-[source]
-----
-(pair %add_erc721 (bytes %eth_contract) (address %token_contract))
-----
-
-Check signatures and call minter contract
 
 == Fees entrypoints
 
@@ -121,6 +104,7 @@ For now, quorum contract acts as a signer activity oracles. He must inform minte
 ----
 
 Computes the hash of all current quorum signers keys, and call minter contract, passing also the tokens list that was specified.
+This a kind of very simple oracle, providing the minter contract with quorum members entitled for fees. 
 
 === distribute_xtz_with_quorum
 
@@ -131,16 +115,18 @@ Computes the hash of all current quorum signers keys, and call minter contract, 
 <1> Minter contract address
 
 Computes the hash of all current quorum signers keys, and call minter contract.
-
+This a kind of very simple oracle, providing the minter contract with quorum members entitled for fees. 
 
 == Admin entrypoints
 
 These entrypoints are permissionned. Only address identified as admin in the storage can call this methods.
+The admin should be a multisig.
 
 .All entrypoints
 * <<change_quorum>>
 * <<change_threshold>>
 * <<set_admin>>
+* <<confirm_admin>>
 
 === change_quorum
 
@@ -168,7 +154,17 @@ Change currernt threshold. Will ensure that the value is not 0 and is lesser or 
 ----
 
 Change quorum admin.
+This is a two steps process, so the new admin should call <<confirm_admin>>
 
+=== confirm_admin
+
+[source]
+----
+(unit %confirm_admin)
+----
+
+The new admin should call this entrypoint before becoming the actual admin.
+Sender must be the pending_admin, and an admin change should be in progress.
 
 == Other entrypoints 
 
