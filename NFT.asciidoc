@@ -9,4 +9,4 @@ Originally forked from https://github.com/tqtezos/smart-contracts[TQ]
 * Metadata are not imported from ethereum
 * Contract is pausable
 * Implements the same token_manager interface than link:FT[Fungible tokens contract]
-* Implements the same admin interface than link:FT[Fungible tokens contract]
+* Implements the same admin interface than link:FT[Fungible tokens contract], but without obviously, cannot add new tokens.

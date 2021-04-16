@@ -1,6 +1,10 @@
 = Fungible tokens contract
 
-This contract is mostly a fork from https://github.com/tqtezos/smart-contracts[TQ], but *create_token* has been removed from token_manager.
+This contract is mostly a fork from https://github.com/tqtezos/smart-contracts[TQ], 
+but admin role has been splitted in two : 
+
+* `minter`, who can mint or burn tokens
+* `admin`, who can pause tokens and add new ones. 
 
 
 
@@ -10,7 +14,7 @@ Beside that the logic remains the same : 
 * Standard fa2 interface.
 * Manages only fungible tokens
 * token_manager interface, to mint and burn tokens. Can only be called by the `minter` role. 
-* Admin interface, to pause tokens individually, and a new token. Can only be called by the `admin` role.
+* Admin interface, to pause tokens individually, and add a new token. Can only be called by the `admin` role.
 
 Each originated FA2 contract can manage several token_id (one per erc20). The list can be extended by the contract administrator. 
 
