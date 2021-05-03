@@ -218,6 +218,55 @@ Express in percentage, the sum must be equal to 100.
 
 Migrate the governance to a new address.
 
+=== set_dev_pool
+
+[source]
+----
+(address %set_dev_pool)
+----
+
+Sets which contract will receive dev pool shares
+
+=== set_staking
+
+[source]
+----
+(address %set_dev_pool)
+----
+
+Sets which contract will receive staking shares
+
+
+== Oracle entrypoints
+
+These entrypoints are responsible of distribution the cumulated fees to dev pool, staking, and signers.
+No transfer will be triggered, only the internal ledger will be updated, and then fees recipients can call one of the withdraw entrypoints.
+
+Everything is permissioned by the `oracle` role, who is in charge of knowning which signers are entitled to receive a fees share.
+For now, it's the quorum contract, which simply pass the current quorum members. A more sophistaced approach could be introduced in future versions.
+
+=== Distribute_tokens
+
+[source]
+----
+(pair %distribute_tokens 
+    (list %signers key_hash) <1>
+    (list %tokens (pair address nat))) <2>
+----
+<1> Signers addresses
+<2> tokens to distribute
+
+Tokens must be specified, to divide the eventual gas cost of distribution all the managed tokens
+
+=== Distribute_xtz
+
+[source]
+----
+(list %distribute_xtz key_hash))))
+----
+
+Same as `distribute_tokens`, but for fees collected in XTZ (erc721 wrapping/unwrapping fees).
+
 == Admin entrypoints 
 
 Admin operations. May be given to the DAO if things are running smoothly.
@@ -281,3 +330,5 @@ There is only one entry point for now here. Only the quorum contract can call it
 ----
 
 Let a signer changes its payment address. 
+
+
